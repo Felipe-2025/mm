@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Galeria com Frases</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      width:100vw;
+      height:100vh;
+      overflow:hidden;
+      background:black;
+    }
+
+    #container{
+      width:100%;
+      height:100%;
+      position:relative;
+      background:black;
+      cursor:pointer;
+    }
+
+    #imagem{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      position:absolute;
+      top:0;
+      left:0;
+      opacity:0.18;
+      transition:0.4s;
+      display:none;
+    }
+
+    #frase{
+      position:absolute;
+      bottom:80px;
+      left:50%;
+      transform:translateX(-50%);
+      color:white;
+      font-size:2rem;
+      text-align:center;
+      width:90%;
+      text-shadow:2px 2px 10px black;
+      font-weight:bold;
+      z-index:2;
+      animation:aparecer .4s ease;
+    }
+
+    @keyframes aparecer{
+
+      from{
+        opacity:0;
+        transform:translateX(-50%) translateY(20px);
+      }
+
+      to{
+        opacity:1;
+        transform:translateX(-50%) translateY(0);
+      }
+
+    }
+
+    /* BOTÃO PEQUENO */
+    #abrirPainel{
+      position:absolute;
+      top:10px;
+      left:10px;
+      z-index:20;
+
+      padding:8px 12px;
+
+      border:none;
+      border-radius:12px;
+
+      background:#2563eb;
+      color:white;
+
+      font-weight:bold;
+      cursor:pointer;
+
+      transition:.2s;
+    }
+
+    #abrirPainel:hover{
+      background:#1d4ed8;
+      transform:scale(1.03);
+    }
+
+    /* PAINEL */
+    #painel{
+      position:absolute;
+      top:55px;
+      left:10px;
+
+      z-index:15;
+
+      background:rgba(20,20,20,.96);
+
+      padding:15px;
+
+      border-radius:15px;
+
+      width:320px;
+
+      color:white;
+
+      border:1px solid rgba(255,255,255,.08);
+
+      display:none;
+    }
+
+    #painel h2{
+      margin-bottom:10px;
+      font-size:18px;
+    }
+
+    input,
+    textarea,
+    button{
+      width:100%;
+      margin-top:10px;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    textarea{
+      resize:none;
+      height:80px;
+    }
+
+    button{
+      background:#2563eb;
+      color:white;
+      cursor:pointer;
+      font-weight:bold;
+      transition:.2s;
+    }
+
+    button:hover{
+      background:#1d4ed8;
+      transform:scale(1.03);
+    }
+
+    #contador{
+      margin-top:10px;
+      font-size:13px;
+      opacity:.8;
+      text-align:center;
+    }
+
+    @media (max-width:600px){
+
+      #painel{
+        width:calc(100% - 20px);
+      }
+
+      #frase{
+        font-size:1.5rem;
+        bottom:50px;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="container">
+
+    <!-- IMAGEM -->
+    <img id="imagem" src="" />
+
+    <!-- FRASE -->
+    <div id="frase">
+      Adicione suas imagens e clique na tela
+    </div>
+
+    <!-- BOTÃO -->
+    <button id="abrirPainel">
+      +
+    </button>
+
+    <!-- PAINEL -->
+    <div id="painel">
+
+      <h2>Adicionar imagem + frase</h2>
+
+      <input
+        type="file"
+        id="arquivoImagem"
+        accept="image/*"
+      />
+
+      <textarea
+        id="textoFrase"
+        placeholder="Digite sua frase..."
+      ></textarea>
+
+      <button onclick="adicionarImagem()">
+        Salvar
+      </button>
+
+      <button onclick="editarFrase()">
+        Editar frase atual
+      </button>
+
+      <div id="contador">
+        Total: 0
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    /* IMAGENS SALVAS */
+    let imagens =
+      JSON.parse(
+        localStorage.getItem('galeriaImagens')
+      ) || [];
+
+    let atual = 0;
+
+    const img =
+      document.getElementById('imagem');
+
+    const frase =
+      document.getElementById('frase');
+
+    const container =
+      document.getElementById('container');
+
+    const contador =
+      document.getElementById('contador');
+
+    const painel =
+      document.getElementById('painel');
+
+    const abrirPainel =
+      document.getElementById('abrirPainel');
+
+    contador.innerText =
+      `Total: ${imagens.length}`;
+
+    /* SEMPRE COMEÇA PRETO */
+    img.style.display = 'none';
+
+    frase.innerText =
+      'Adicione suas imagens e clique na tela';
+
+    /* ABRIR / FECHAR */
+    abrirPainel.addEventListener('click',(e)=>{
+
+      e.stopPropagation();
+
+      if(painel.style.display === 'block'){
+
+        painel.style.display = 'none';
+
+      }else{
+
+        painel.style.display = 'block';
+
+      }
+
+    });
+
+    /* SALVAR */
+    function salvarDados(){
+
+      localStorage.setItem(
+        'galeriaImagens',
+        JSON.stringify(imagens)
+      );
+
+    }
+
+    /* MOSTRAR IMAGEM */
+    function atualizarTela(){
+
+      if(imagens.length === 0){
+        return;
+      }
+
+      img.style.opacity = 0;
+      frase.style.opacity = 0;
+
+      setTimeout(()=>{
+
+        img.style.display = 'block';
+
+        img.src =
+          imagens[atual].url;
+
+        frase.innerText =
+          imagens[atual].frase;
+
+        img.style.opacity = 0.18;
+        frase.style.opacity = 1;
+
+      },200);
+
+    }
+
+    /* ADICIONAR */
+    function adicionarImagem(){
+
+      const arquivo =
+        document.getElementById('arquivoImagem').files[0];
+
+      const texto =
+        document.getElementById('textoFrase').value;
+
+      if(!arquivo || !texto){
+
+        alert(
+          'Escolha uma imagem e escreva uma frase.'
+        );
+
+        return;
+
+      }
+
+      const leitor = new FileReader();
+
+      leitor.onload = function(e){
+
+        imagens.push({
+
+          url:e.target.result,
+          frase:texto
+
+        });
+
+        salvarDados();
+
+        contador.innerText =
+          `Total: ${imagens.length}`;
+
+        document.getElementById('arquivoImagem').value = '';
+
+        document.getElementById('textoFrase').value = '';
+
+        atual = imagens.length - 1;
+
+        atualizarTela();
+
+        painel.style.display = 'none';
+
+      }
+
+      leitor.readAsDataURL(arquivo);
+
+    }
+
+    /* EDITAR FRASE */
+    function editarFrase(){
+
+      if(imagens.length === 0){
+
+        alert('Não há imagens.');
+        return;
+
+      }
+
+      const novaFrase = prompt(
+
+        'Editar frase:',
+        imagens[atual].frase
+
+      );
+
+      if(
+        novaFrase === null ||
+        novaFrase.trim() === ''
+      ){
+        return;
+      }
+
+      imagens[atual].frase = novaFrase;
+
+      salvarDados();
+
+      atualizarTela();
+
+    }
+
+    /* TROCAR IMAGEM */
+    container.addEventListener('click',(e)=>{
+
+      if(
+        e.target.tagName === 'INPUT' ||
+        e.target.tagName === 'TEXTAREA' ||
+        e.target.tagName === 'BUTTON'
+      ){
+        return;
+      }
+
+      if(imagens.length === 0){
+        return;
+      }
+
+      atual++;
+
+      if(atual >= imagens.length){
+        atual = 0;
+      }
+
+      atualizarTela();
+
+    });
+
+  </script>
+
+</body>
+</html>
